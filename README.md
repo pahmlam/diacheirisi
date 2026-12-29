@@ -19,6 +19,44 @@ uv sync
 pnpm --dir web install --frozen-lockfile
 ```
 
+## Installation (One-Time)
+
+From the repository root, choose one of the two options below:
+
+- **Option 1 — Editable install** *(recommended while developing or updating the repo)*:
+
+  ```bash
+  uv tool install --editable .
+  ```
+
+  Python edits in the repository take effect immediately. If you modify the `web/` UI, rebuild the static bundle with `pnpm --dir web build`.
+
+- **Option 2 — Standalone packaged install** *(bundles the pre-built UI inside the package)*:
+
+  ```bash
+  pnpm --dir web build
+  uv tool install --force .
+  ```
+
+  *(Skip `pnpm --dir web build` if `src/diacheirisi/server/static/` is already built. Re-run both commands whenever you update backend or UI code.)*
+
+### Running from Any Terminal
+
+Once installed, run `diacheirisi` directly from any directory:
+
+```bash
+diacheirisi doctor   # check codex, git, login status, and schema compatibility
+diacheirisi start    # start background daemon on http://127.0.0.1:8765 and print the pairing URL
+diacheirisi status   # check daemon health and status
+diacheirisi stop     # stop the daemon cleanly
+```
+
+To uninstall:
+
+```bash
+uv tool uninstall diacheirisi
+```
+
 ## Verification & Test Commands
 
 ### Backend
