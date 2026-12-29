@@ -1,4 +1,6 @@
-docs/
+docs/*
+!docs/USER-GUIDE.md
+!docs/guide/
 
 # Python & uv
 __pycache__/

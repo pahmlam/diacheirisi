@@ -52,3 +52,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 Common types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`.
 Use lowercase, imperative descriptions focused on a single logical change.
+
+## User Guide
+
+See [docs/USER-GUIDE.md](docs/USER-GUIDE.md).
