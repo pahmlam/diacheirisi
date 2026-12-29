@@ -1,0 +1,107 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "diacheirisi"
+version = "0.1.0"
+description = "Local-first orchestrator and control plane for Codex App Server"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.115",
+    "filelock>=3.16",
+    "httpx>=0.28",
+    "pydantic>=2.10",
+    "pyyaml>=6.0.2",
+    "sse-starlette>=2.2",
+    "structlog>=25.1",
+    "typer>=0.15",
+    "uvicorn[standard]>=0.34",
+    "websockets>=14.0",
+]
+
+[project.scripts]
+diacheirisi = "diacheirisi.cli.main:app"
+
+[dependency-groups]
+dev = [
+    "datamodel-code-generator>=0.28",
+    "hypothesis>=6.127",
+    "import-linter>=2.3",
+    "pyright>=1.1.396",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "pytest-playwright>=0.7",
+    "ruff>=0.11",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/diacheirisi"]
+artifacts = ["src/diacheirisi/server/static/**"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"compat.json" = "diacheirisi/codex_protocol/compat.json"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/diacheirisi",
+    "compat.json",
+    "README.md",
+    "pyproject.toml",
+]
+artifacts = ["src/diacheirisi/server/static/**"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["src/diacheirisi/codex_protocol/generated"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM", "RUF"]
+
+[tool.pyright]
+pythonVersion = "3.14"
+typeCheckingMode = "strict"
+include = ["src", "tests", "tools"]
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "e2e: end-to-end Playwright browser tests with fake runtime adapter",
+    "live_smoke: manual on-demand smoke tests against real Codex App Server",
+    "nfr: non-functional benchmark and scale tests",
+    "security: security invariant and hardening tests",
+    "fault: crash, disconnect, and fault-injection tests",
+]
+
+[tool.importlinter]
+root_package = "diacheirisi"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Core domain must not import I/O, web, or runtime protocol"
+type = "forbidden"
+source_modules = [
+    "diacheirisi.core",
+]
+forbidden_modules = [
+    "sqlite3",
+    "asyncio",
+    "subprocess",
+    "fastapi",
+    "starlette",
+    "uvicorn",
+    "httpx",
+    "diacheirisi.codex_protocol",
+    "diacheirisi.codex_adapter",
+    "diacheirisi.store",
+    "diacheirisi.gitops",
+    "diacheirisi.server",
+    "diacheirisi.cli",
+]

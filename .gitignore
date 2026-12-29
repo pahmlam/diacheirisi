@@ -1,1 +1,38 @@
 docs/
+
+# Python & uv
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+.uv-cache/
+
+# Linters, type checkers, and tests
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+test-results/
+playwright-report/
+
+# Frontend & generated static bundle
+web/node_modules/
+web/dist/
+web/.vite/
+src/diacheirisi/server/static/*
+!src/diacheirisi/server/static/.gitkeep
+
+# Local runtime state & OS artifacts
+.diacheirisi/
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+Thumbs.db
