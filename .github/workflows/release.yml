@@ -1,0 +1,164 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-web:
+    name: Build Frontend Bundle
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install frontend dependencies
+        run: pnpm --dir web install --frozen-lockfile
+
+      - name: Build frontend bundle
+        run: pnpm --dir web build
+
+      - name: Upload built SPA static bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: spa-static
+          path: src/diacheirisi/server/static
+          if-no-files-found: error
+
+  build-dist:
+    name: Build Wheel & Sdist
+    needs: [build-web]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download built SPA static bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: spa-static
+          path: src/diacheirisi/server/static
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.14
+        run: uv python install 3.14
+
+      - name: Build wheel and sdist
+        run: uv build --wheel --sdist
+
+      - name: Smoke-test isolated wheel install
+        shell: bash
+        run: |
+          set -euo pipefail
+          WHEEL="$(ls dist/diacheirisi-*.whl | head -n 1)"
+          WHEEL_ABS="$(cd "$(dirname "$WHEEL")" && pwd)/$(basename "$WHEEL")"
+          TMP_ROOT="$(mktemp -d)"
+          trap 'rm -rf "$TMP_ROOT"' EXIT
+          export UV_TOOL_DIR="$TMP_ROOT/tools"
+          export UV_TOOL_BIN_DIR="$TMP_ROOT/bin"
+          export PATH="$UV_TOOL_BIN_DIR:$PATH"
+          uv tool install --python 3.14 --force "$WHEEL_ABS"
+          printf 'schemaVersion: 2\n' > "$TMP_ROOT/diacheirisi.yaml"
+          cd "$TMP_ROOT"
+          diacheirisi --help
+          diacheirisi config validate "$TMP_ROOT/diacheirisi.yaml"
+
+      - name: Generate SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum *.whl *.tar.gz > SHA256SUMS
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-dist
+          path: dist/
+          if-no-files-found: error
+
+  attest:
+    name: Attest Build Provenance
+    needs: [build-dist]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      attestations: write
+      contents: read
+
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-dist
+          path: dist/
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/*.whl,dist/*.tar.gz"
+
+  publish-pypi:
+    name: Publish to PyPI (Trusted Publishing)
+    needs: [build-dist, attest]
+    runs-on: ubuntu-latest
+    environment:
+      name: release
+      url: https://pypi.org/p/diacheirisi
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-dist
+          path: dist/
+
+      - name: Publish wheel and sdist to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+
+  github-release:
+    name: Create GitHub Release
+    needs: [build-dist, attest]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-dist
+          path: dist/
+
+      - name: Publish GitHub Release with SHA256SUMS
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/SHA256SUMS
+          generate_release_notes: true
