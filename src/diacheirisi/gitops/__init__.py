@@ -1,0 +1,123 @@
+"""Git CLI operations for worktrees, diff snapshots, scope checks, integration, and cleanup."""
+
+from diacheirisi.gitops.cleanup import (
+    CleanupPreview,
+    CleanupResult,
+    cleanup_workspace,
+    preview_workspace_cleanup,
+)
+from diacheirisi.gitops.contract_gate import (
+    DEFAULT_CONTRACT_PATHS,
+    ContractGateConfig,
+    ContractGateResult,
+    diff_contract_documents,
+    evaluate_contract_gate,
+)
+from diacheirisi.gitops.git_cli import GitCli, GitCommandError, GitResult
+from diacheirisi.gitops.integration import (
+    DiffSummary,
+    IntegratedCommitMapEntry,
+    IntegrationBuildResult,
+    IntegrationConflictItem,
+    TargetApplyResult,
+    TaskCandidateInput,
+    apply_candidate_to_target,
+    build_integration_candidate,
+    compute_diff_summary,
+    export_candidate_patch,
+)
+from diacheirisi.gitops.project_repo import (
+    RepoInspection,
+    canonicalize_path,
+    inspect_project_repo,
+    resolve_commit_sha,
+)
+from diacheirisi.gitops.scope_gate import (
+    MANDATORY_DENIED_PATHS,
+    ScopeGateResult,
+    ScopeViolation,
+    evaluate_scope_gate,
+    merge_denied_paths,
+)
+from diacheirisi.gitops.security_gate import (
+    SecurityGateConfig,
+    SecurityGateResult,
+    evaluate_security_gate,
+    scan_unified_diff_text,
+    shannon_entropy,
+)
+from diacheirisi.gitops.snapshot import ChangedEntry, WorktreeSnapshot, capture_worktree_snapshot
+from diacheirisi.gitops.snapshots import (
+    SnapshotBuildResult,
+    build_integration_snapshot,
+    compute_upstream_set_hash,
+)
+from diacheirisi.gitops.worktree import (
+    CandidateCommitResult,
+    WorktreeEntry,
+    WorktreeHandle,
+    WorktreeIntegrityReport,
+    allocate_branch_worktree,
+    create_worktree,
+    finalize_candidate_commit,
+    list_worktrees,
+    remove_worktree,
+    verify_worktree_integrity,
+    verify_worktree_ownership,
+)
+
+__all__ = [
+    "DEFAULT_CONTRACT_PATHS",
+    "MANDATORY_DENIED_PATHS",
+    "CandidateCommitResult",
+    "ChangedEntry",
+    "CleanupPreview",
+    "CleanupResult",
+    "ContractGateConfig",
+    "ContractGateResult",
+    "DiffSummary",
+    "GitCli",
+    "GitCommandError",
+    "GitResult",
+    "IntegratedCommitMapEntry",
+    "IntegrationBuildResult",
+    "IntegrationConflictItem",
+    "RepoInspection",
+    "ScopeGateResult",
+    "ScopeViolation",
+    "SecurityGateConfig",
+    "SecurityGateResult",
+    "SnapshotBuildResult",
+    "TargetApplyResult",
+    "TaskCandidateInput",
+    "WorktreeEntry",
+    "WorktreeHandle",
+    "WorktreeIntegrityReport",
+    "WorktreeSnapshot",
+    "allocate_branch_worktree",
+    "apply_candidate_to_target",
+    "build_integration_candidate",
+    "build_integration_snapshot",
+    "canonicalize_path",
+    "capture_worktree_snapshot",
+    "cleanup_workspace",
+    "compute_diff_summary",
+    "compute_upstream_set_hash",
+    "create_worktree",
+    "diff_contract_documents",
+    "evaluate_contract_gate",
+    "evaluate_scope_gate",
+    "evaluate_security_gate",
+    "export_candidate_patch",
+    "finalize_candidate_commit",
+    "inspect_project_repo",
+    "list_worktrees",
+    "merge_denied_paths",
+    "preview_workspace_cleanup",
+    "remove_worktree",
+    "resolve_commit_sha",
+    "scan_unified_diff_text",
+    "shannon_entropy",
+    "verify_worktree_integrity",
+    "verify_worktree_ownership",
+]
